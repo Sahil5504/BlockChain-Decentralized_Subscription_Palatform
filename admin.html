@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web3 SubHub | Admin Panel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="//cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+</head>
+<body class="admin-body">
+
+    <header class="navbar">
+        <h1 class="logo">WEB3 SUBHUB</h1>
+        <div class="nav-right">
+            <span class="admin-badge">ADMIN</span>
+            <button class="nav-btn" onclick="window.location.href='index.html'">← Back to App</button>
+            <div id="adminWalletAddress" class="wallet-address"></div>
+        </div>
+    </header>
+
+    <div id="accessDenied" class="access-denied" style="display: none;">
+        <div class="access-denied-content">
+            <h1>🔐 Access Denied</h1>
+            <p>You are not the contract owner.</p>
+            <p>Only the contract owner can access this panel.</p>
+            <button class="nav-btn" onclick="window.location.href='index.html'">← Go Back</button>
+        </div>
+    </div>
+
+    <div id="adminDashboard" class="admin-dashboard" style="display: none;">
+
+        <!-- Dashboard Header -->
+        <div class="admin-header">
+            <h2>Admin Dashboard</h2>
+            <button class="refresh-btn" onclick="refreshData()" title="Refresh all data">🔄 Refresh Data</button>
+        </div>
+
+        <!-- Metrics Cards -->
+        <div class="metrics-container">
+            <div class="metric-card">
+                <div class="metric-icon">💰</div>
+                <h3>Contract Balance</h3>
+                <p class="metric-value" id="contractBalance">0 ETH</p>
+                <small>Total funds collected</small>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">💵</div>
+                <h3>Selected Plan Price</h3>
+                <p class="metric-value" id="subPrice">0.01 ETH</p>
+                <small>Cost for selected app plan</small>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">⏱️</div>
+                <h3>Selected Plan Duration</h3>
+                <p class="metric-value" id="subDuration">30 Days</p>
+                <small>Duration for selected app plan</small>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon">👤</div>
+                <h3>Admin Address</h3>
+                <p class="metric-value" id="adminAddress" style="font-size: 0.9rem; word-break: break-all;">
+                    Loading...
+                </p>
+                <small>Contract owner</small>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">
+                <h3>🧩 Plan Manager</h3>
+                <p>Create or update decentralized plans for each content app</p>
+            </div>
+
+            <div class="user-input-container" style="margin-bottom: 12px;">
+                <select id="planIdInput" class="input-field" style="max-width: 280px;">
+                    <option class="dropdown-item " value="NETFLIX">Netflix</option>
+                    <option class="dropdown-item " value="JIOHOTSTAR">JioHotstar</option>
+                    <option class="dropdown-item " value="ZEE5">Zee5</option>
+                </select>
+                <button class="action-btn check-btn" onclick="loadDashboardData()">Load Plan</button>
+            </div>
+
+            <div class="user-input-container">
+                <input type="number" step="0.0001" id="planPriceInput" class="input-field" placeholder="Price in ETH (e.g. 0.01)">
+                <input type="number" id="planDurationInput" class="input-field" placeholder="Duration in days (e.g. 30)">
+                <select id="planActiveInput" class="input-field" style="max-width: 180px;">
+                    <option class="dropdown-item " value="true">Active</option>
+                    <option class="dropdown-item " value="false">Inactive</option>
+                </select>
+            </div>
+            <div style="margin-top: 12px;">
+                <button id="savePlanBtn" class="action-btn" onclick="savePlan()">Save Plan On-Chain</button>
+            </div>
+        </div>
+
+        <!-- Withdraw Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h3>💸 Withdraw Funds</h3>
+                <p>Transfer all collected subscription payments to your wallet</p>
+            </div>
+
+            <div class="withdraw-content">
+                <button id="withdrawBtn" class="action-btn withdraw-btn" onclick="withdrawFunds()">
+                    Withdraw All Funds
+                </button>
+                <div id="withdrawStatus" class="status-message" style="display: none;"></div>
+                <div id="txHashContainer" style="display: none; margin-top: 15px;">
+                    <p style="color: #aaa; margin-bottom: 8px;">Transaction Hash:</p>
+                    <a id="txHashLink" target="_blank" class="tx-hash" href="">
+                        <span id="txHashText">Loading...</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h3>👥 User Management</h3>
+                <p>Check user status for a specific app plan</p>
+            </div>
+
+            <div class="user-input-container" style="margin-bottom: 12px;">
+                <select id="userPlanSelect" class="input-field" style="max-width: 280px;">
+                    <option class="dropdown-item " value="NETFLIX">Netflix</option>
+                    <option class="dropdown-item " value="JIOHOTSTAR">JioHotstar</option>
+                    <option class="dropdown-item " value="ZEE5">Zee5</option>
+                </select>
+            </div>
+
+            <div class="user-input-container">
+                <input 
+                    type="text" 
+                    id="userAddressInput" 
+                    placeholder="Enter wallet address (0x...)" 
+                    class="input-field"
+                />
+                <button class="action-btn check-btn" onclick="checkUserSubscription()">
+                    Check Subscription
+                </button>
+            </div>
+
+            <div id="userResultContainer" style="display: none; margin-top: 20px;">
+                <div class="user-result-card">
+                    <div class="result-row">
+                        <span class="result-label">Wallet Address:</span>
+                        <span id="resultAddress" class="result-value"></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Plan:</span>
+                        <span id="resultPlan" class="result-value"></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Subscription Status:</span>
+                        <span id="resultStatus" class="result-value"></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Expiry Date:</span>
+                        <span id="resultExpiry" class="result-value"></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Days Remaining:</span>
+                        <span id="resultDays" class="result-value"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="userError" class="error-message" style="display: none;"></div>
+        </div>
+
+        <!-- Last Actions Log -->
+        <div class="section-card">
+            <div class="section-header">
+                <h3>📋 Last Actions</h3>
+                <p>Recent admin activities</p>
+            </div>
+
+            <div id="actionsLog" class="actions-log">
+                <p class="log-entry log-neutral">Waiting for admin actions...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

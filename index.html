@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web3 SubHub | Multi-App Subscription</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="//cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+</head>
+<body id="appBody" data-platform="NETFLIX">
+
+    <header class="navbar">
+        <h1 class="logo" id="platformLogo">NETFLIX</h1>
+        <div class="nav-right">
+            <div id="subDashboard" class="sub-dashboard" style="display: none;">
+                <span class="pro-badge">PRO</span>
+                <span id="timeLeft">0 Days Left</span>
+            </div>
+            <button id="adminBtn" class="nav-btn admin-btn" style="display: none;" onclick="window.location.href='admin.html'">Admin Panel</button>
+            <button id="connectBtn" class="nav-btn" onclick="connectWallet()">Connect Wallet</button>
+            <div id="walletAddress" class="wallet-address" style="display: none;"></div>
+        </div>
+    </header>
+
+    <main id="paywallSection" class="hero-section">
+        <div class="hero-content">
+            <h2 id="heroTitle">Decentralized Streaming</h2>
+            <p id="heroSubtitle">Subscribe with your wallet. No middlemen, no gateways.</p>
+
+            <div style="margin: 18px 0; text-align: left;">
+                <label for="platformSelect" style="display: block; margin-bottom: 8px; font-weight: 700;">Select Your Streaming App</label>
+                <select id="platformSelect" class="input-field" style="width: 100%;" onchange="updatePlatformTheme()">
+                    <option class="dropdown-item" value="NETFLIX">Netflix - Premium Movies & Shows</option>
+                    <option class="dropdown-item" value="JIOHOTSTAR">JioHotstar - Live Sports & Drama</option>
+                    <option class="dropdown-item" value="ZEE5">Zee5 - Indian Originals</option>
+                </select>
+            </div>
+            
+            <div id="loader" class="loader" style="display: none;"></div>
+            <p id="statusMessage" class="status-msg">Connect MetaMask to begin.</p>
+            
+            <button id="subscribeBtn" class="hero-btn" style="display: none;" onclick="subscribe()">
+                Subscribe
+            </button>
+            <button id="renewBtn" class="hero-btn" style="display: none; margin-top: 10px;" onclick="renewSubscription()">
+                Renew
+            </button>
+        </div>
+    </main>
+
+    <section id="mainContent" class="content-section" style="display: none;">
+        <div id="standardDashboard" class="net-dashboard">
+            <div class="net-hero">
+                <div class="net-hero-overlay"></div>
+                <div class="net-left">
+                    <span class="net-pill">Pick of the Day</span>
+                    <h2 id="dashboardTitle">The Grey Hunter</h2>
+                    <p class="net-meta">1 Season • 8 Episodes • Action</p>
+                    <p id="dashboardSubtitle">A former operative is forced back into a secret war after a buried mission resurfaces. Watch the most talked-about title right now.</p>
+                    <div class="net-actions">
+                        <button class="net-watch" onclick="openModal()">▶ Watch</button>
+                        <button class="net-list" onclick="openModal()">+ Watchlist</button>
+                    </div>
+                </div>
+                <div class="net-right" onclick="openModal()">
+                    <img src="//images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80" alt="Featured preview">
+                    <span class="net-play">▶</span>
+                </div>
+            </div>
+
+            <h3 class="row-title" id="dashboardRowTitle">For You</h3>
+            <div class="movie-grid net-row">
+                <div class="movie-card" onclick="openModal()"><img id="dashImg1" alt="Netflix content 1" src="//images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80"></div>
+                <div class="movie-card" onclick="openModal()"><img id="dashImg2" alt="Netflix content 2" src="//images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=500&q=80"></div>
+                <div class="movie-card" onclick="openModal()"><img id="dashImg3" alt="Netflix content 3" src="//images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=500&q=80"></div>
+                <div class="movie-card" onclick="openModal()"><img id="dashImg4" alt="Netflix content 4" src="//images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=500&q=80"></div>
+            </div>
+        </div>
+
+        <div id="jioStoryDashboard" class="jio-story-dashboard" style="display: none;">
+            <div class="jio-hotstar-stage">
+                <div class="jio-hotstar-mask"></div>
+
+                <div class="jio-topnav">
+                    <span class="jio-brand">disney+ hotstar</span>
+                    <nav>
+                        <a href="#" onclick="return false;">tv</a>
+                        <a href="#" onclick="return false;">movies</a>
+                        <a href="#" onclick="return false;">sports</a>
+                        <a href="#" onclick="return false;">news</a>
+                        <a href="#" onclick="return false;">premium</a>
+                        <a href="#" onclick="return false;">Disney+</a>
+                    </nav>
+                    <div class="jio-nav-icons">
+                        <span>Search</span>
+                        <span>Profile</span>
+                    </div>
+                </div>
+
+                <div class="jio-main">
+                    <div class="jio-left-panel">
+                        <h2>STAR WARS: THE MANDALORIAN</h2>
+                        <p>After the fall of the Empire, a lone gunfighter makes his way through the outer reaches of the galaxy, far from the New Republic.</p>
+                        <div class="jio-badges">
+                            <span>15+</span>
+                            <span>en</span>
+                        </div>
+
+                        <div class="jio-seasons">
+                            <div class="jio-season-card" onclick="openModal()">
+                                <img src="//images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=420&q=80" alt="Season 1">
+                                <small>Season 1 - 8 Episodes</small>
+                            </div>
+                            <div class="jio-season-card" onclick="openModal()">
+                                <img src="//images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=420&q=80" alt="Season 2">
+                                <small>Season 2 - 8 Episodes</small>
+                            </div>
+                        </div>
+
+                        <div class="jio-actions">
+                            <button onclick="openModal()">+ watchlist</button>
+                            <button onclick="openModal()">share</button>
+                        </div>
+                    </div>
+
+                    <div class="jio-episode-rail">
+                        <article onclick="openModal()"><img src="//images.unsplash.com/photo-1460881680858-30d872d5b530?auto=format&fit=crop&w=360&q=80" alt="Episode 1"><span>S1 E1</span></article>
+                        <article onclick="openModal()"><img src="//images.unsplash.com/photo-1485095329183-d0797cdc5676?auto=format&fit=crop&w=360&q=80" alt="Episode 2"><span>S1 E2</span></article>
+                        <article onclick="openModal()"><img src="//images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=360&q=80" alt="Episode 3"><span>S1 E3</span></article>
+                        <article onclick="openModal()"><img src="//images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=360&q=80" alt="Episode 4"><span>S1 E4</span></article>
+                        <article onclick="openModal()"><img src="//images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=360&q=80" alt="Episode 5"><span>S1 E5</span></article>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="zeeDashboard" class="zee-dashboard" style="display: none;">
+            <div class="zee-hero">
+                <div class="zee-overlay"></div>
+                <div class="zee-hero-content">
+                    <span class="zee-badge">ZEE5 PREMIUM</span>
+                    <h2>Rautu Ka Raaz</h2>
+                    <p>A layered mystery from the hills. Suspense, twists, and a dark investigation unfolding episode by episode.</p>
+                    <div class="zee-actions">
+                        <button class="zee-watch-btn" onclick="openModal()">Watch Now</button>
+                        <button class="zee-list-btn" onclick="openModal()">+ Add to List</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="zee-row-title">Trailers & More</h3>
+            <div class="zee-trailer-row">
+                <div class="zee-thumb" onclick="openModal()"><img src="//images.unsplash.com/photo-1603190287605-e6ade32fa852?auto=format&fit=crop&w=420&q=80" alt="Zee trailer one"></div>
+                <div class="zee-thumb" onclick="openModal()"><img src="//images.unsplash.com/photo-1497032628192-86f99bcd76bc?auto=format&fit=crop&w=420&q=80" alt="Zee trailer two"></div>
+                <div class="zee-thumb" onclick="openModal()"><img src="//images.unsplash.com/photo-1603739903239-8b6e64c3b185?auto=format&fit=crop&w=420&q=80" alt="Zee trailer three"></div>
+                <div class="zee-thumb" onclick="openModal()"><img src="//images.unsplash.com/photo-1585951237318-9ea5e175b891?auto=format&fit=crop&w=420&q=80" alt="Zee trailer four"></div>
+            </div>
+        </div>
+    </section>
+
+    <div id="movieModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="video-placeholder">
+                <p>▶ Subscription Verified. Content Stream Ready.</p>
+                <p style="font-size: 0.9rem; color: #aaa; margin-top: 10px;">(In production, selected platform stream/API would load here.)</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
